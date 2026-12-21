@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>KAAPI.BLR – Best Coffee in Bengaluru</title>
+<meta name="claude:search" content="A 3D coffee ordering app for Bengaluru. Spin a real-time 3D cup, browse single-origin drinks by mood, compare cafés by wifi, plugs and live seats, track caffeine, subscribe to beans, split bills, then watch your drink brew live in 3D with latte art. Dark espresso glassmorphism theme, similar to a Gen Z food-delivery app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--bg:#120906;--ink:#f8ead6;--mut:#c0a283;--glass:rgba(255,232,204,.06);--bd:rgba(255,220,180,.16);--cr:#e0a463;--pop:#ff5d8f;--mint:#79f2b0;--sh:rgba(0,0,0,.45);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f7ecdb;--ink:#2a1409;--mut:#7a5538;--glass:rgba(80,40,10,.06);--bd:rgba(80,40,10,.16);--cr:#a8641f;--pop:#e0245e;--mint:#0c8f58;--sh:rgba(60,30,10,.2)}}
+:root[data-theme="light"]{--bg:#f7ecdb;--ink:#2a1409;--mut:#7a5538;--glass:rgba(80,40,10,.06);--bd:rgba(80,40,10,.16);--cr:#a8641f;--pop:#e0245e;--mint:#0c8f58;--sh:rgba(60,30,10,.2)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 'Space Grotesk',system-ui,sans-serif;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(600px 400px at 85% 10%,#ff5d8f33,transparent),radial-gradient(700px 500px at 10% 30%,#e0a46333,transparent),radial-gradient(600px 500px at 70% 90%,#79f2b01f,transparent)}
+h1,h2,h3{margin:0;line-height:1.1;letter-spacing:-.02em}
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 18px;backdrop-filter:blur(16px);background:color-mix(in srgb,var(--bg) 70%,transparent);border-bottom:1px solid var(--bd)}
+.logo{font-weight:700;font-size:20px;letter-spacing:-.03em}.logo b{color:var(--pop)}
+nav{display:flex;gap:18px;font-size:14px}nav a{color:var(--mut);text-decoration:none}nav a:hover{color:var(--ink)}@media(max-width:700px){nav{display:none}}
+.btn{font:700 14px 'Space Grotesk',sans-serif;border:0;border-radius:999px;padding:12px 20px;cursor:pointer;color:#1b0f0a;background:linear-gradient(135deg,#f3c07f,var(--cr));box-shadow:0 4px 0 #0005,0 10px 24px -6px var(--cr);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
+.btn.pop{background:linear-gradient(135deg,#ff8db0,var(--pop));color:#fff;box-shadow:0 4px 0 #0005,0 10px 24px -6px var(--pop)}.btn.gl{background:var(--glass);color:var(--ink);border:1px solid var(--bd);box-shadow:none}
+.btn.sm{padding:8px 14px;font-size:12px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pill{font-size:12px;color:var(--mint);font-weight:700;padding:6px 10px;border:1px solid var(--bd);border-radius:999px}
+section{max-width:1120px;margin:0 auto;padding:54px 18px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;min-height:86vh}@media(max-width:780px){.hero{grid-template-columns:1fr}}
+.hero h1{font-size:clamp(38px,7vw,74px)}.grad{background:linear-gradient(90deg,var(--cr),var(--pop));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:44ch;margin:16px 0 22px;font-size:17px}
+.v3{position:relative;aspect-ratio:1;width:100%;max-width:520px;margin:auto;cursor:grab;touch-action:pan-y}.v3:active{cursor:grabbing}.v3 canvas{width:100%;height:100%;display:block}
+.hint{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);font-size:12px;color:var(--mut);white-space:nowrap}
+.picks{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.chip{font:500 13px 'Space Grotesk',sans-serif;padding:8px 14px;border-radius:999px;background:var(--glass);color:var(--ink);border:1px solid var(--bd);cursor:pointer}.chip.on{background:var(--pop);border-color:var(--pop);color:#fff}
+h2{font-size:clamp(26px,4vw,40px);margin-bottom:6px}.sub{color:var(--mut);margin:0 0 22px}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--glass);border:1px solid var(--bd);border-radius:24px;padding:18px;backdrop-filter:blur(10px);box-shadow:0 18px 40px -20px var(--sh);position:relative}
+.feat h3{font-size:18px;margin-bottom:8px}.feat p{margin:0;color:var(--mut);font-size:14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+input[type=text]{padding:10px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--glass);color:var(--ink);font:inherit;min-width:0}
+.drink{transition:transform .15s ease-out;transform-style:preserve-3d}.drink img{width:100%;aspect-ratio:1;object-fit:contain;transform:translateZ(30px);filter:drop-shadow(0 18px 14px var(--sh))}
+.drink h3{font-size:18px;margin:4px 0}.meta{font-size:13px;color:var(--mut);margin-bottom:12px}.price{font-size:20px;font-weight:700;color:var(--cr)}
+.fav{position:absolute;top:14px;right:14px;border:0;background:var(--glass);color:var(--mut);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:16px;z-index:2}.fav.on{color:var(--pop)}
+.mg{position:absolute;top:16px;left:16px;font-size:11px;font-weight:700;color:var(--mut);z-index:2}
+.stat{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);padding:5px 0;border-bottom:1px dashed var(--bd)}.stat b{color:var(--ink)}.live{color:var(--pop)!important}
+.cafe{cursor:pointer}.cafe.sel{outline:2px solid var(--mint);outline-offset:3px}.cafe h3{font-size:19px}
+.bar{height:12px;border-radius:99px;background:var(--glass);border:1px solid var(--bd);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--mint),var(--cr),var(--pop));transition:width .5s}
+.big{font-size:34px;font-weight:700}.plan h3{font-size:20px}.plan .price{display:block;margin:10px 0}
+.modal{position:fixed;inset:0;background:#000a;z-index:40;display:none;place-items:center;padding:16px}.modal.open{display:grid}
+.box{background:var(--bg);border:1px solid var(--bd);border-radius:26px;width:min(480px,100%);max-height:90vh;overflow:auto;padding:22px}
+.opt{margin:16px 0}.opt label{font-size:12px;font-weight:700;color:var(--mut);display:block;margin-bottom:8px;letter-spacing:.06em}.opt .chips,.chips{display:flex;flex-wrap:wrap;gap:8px}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:var(--bg);border-left:1px solid var(--bd);z-index:30;transform:translateX(105%);transition:transform .3s;padding:18px;overflow:auto;padding-top:calc(18px + env(safe-area-inset-top,0px))}.drawer.open{transform:none}
+.line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed var(--bd);font-size:14px}.tt{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);padding:3px 0}.tt.g{color:var(--ink);font-size:18px;font-weight:700}
+#brew{position:fixed;inset:0;z-index:50;background:radial-gradient(circle at 50% 30%,#3a1d0f,#0a0402);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;color:#f8ead6;text-align:center}#brew.open{display:flex}
+#brew .v3{max-width:min(440px,62vh);cursor:default}#stg{font-weight:700;letter-spacing:.12em;font-size:13px;color:#79f2b0;min-height:20px}
+.prog{width:min(360px,86vw);height:10px;border-radius:99px;background:#fff2;overflow:hidden}.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e0a463,#ff5d8f)}
+.steps{display:flex;gap:8px;justify-content:center;margin:12px 0;font-size:13px}.steps span{padding:6px 12px;border-radius:99px;background:#79f2b033;color:#79f2b0}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translate(-50%,120px);background:var(--mint);color:#07200f;font-weight:700;padding:11px 18px;border-radius:99px;z-index:60;transition:transform .3s}.toast.on{transform:translate(-50%,0)}
+footer{text-align:center;color:var(--mut);font-size:13px;padding:30px 16px 60px}
+</style></head><body>
+<header><div class="logo">kaapi<b>.blr</b></div><nav><a href="#menu">Menu</a><a href="#cafes">Café vibes</a><a href="#plans">Beans</a><a href="#me">My brew</a></nav>
+<div class="row"><button class="btn gl sm" id="th" aria-label="Toggle theme">◐</button><span class="pill" id="pts">⚡0</span><button class="btn sm" id="cartBtn">Cart 0</button></div></header>
+
+<section class="hero"><div><span class="pill">☕ BENGALURU · FRESH ROAST</span>
+<h1 style="margin-top:14px">Your cup.<br><span class="grad">Your vibe.</span><br>Brewed live.</h1>
+<p>Single-origin kaapi from Chikmagalur, Coorg &amp; Araku. Pick by mood, check café wifi before you ride, and watch your drink brew in 3D.</p>
+<button class="btn pop" onclick="location.hash='menu'">Order now</button> <button class="btn gl" onclick="location.hash='cafes'">Find a vibe</button></div>
+<div><div class="v3" id="hv"><canvas id="hc"></canvas><span class="hint">drag to spin the cup ↻</span></div><div class="picks" id="picks"></div><p id="hi" style="text-align:center;color:var(--mut);font-size:14px;margin:8px 0 0"></p></div></section>
+
+<section id="why"><h2>What delivery apps don’t do</h2><p class="sub">Made for people who actually care about coffee.</p>
+<div class="grid"><div class="card feat"><h3>🫘 Know your bean</h3><p>Estate, altitude, roast level, roast date and caffeine on every cup.</p></div>
+<div class="card feat"><h3>📶 Vibe before you ride</h3><p>Wifi speed, plugs, noise and live open seats at each café.</p></div>
+<div class="card feat"><h3>🎭 Mood match + search</h3><p>Focus, chill, date or hangover, with favourites saved.</p></div>
+<div class="card feat"><h3>🧾 Split, tip, schedule</h3><p>Split the bill, tip your barista and pick a pickup slot.</p></div>
+<div class="card feat"><h3>🫀 Caffeine meter</h3><p>Tracks today’s mg against a 400 mg limit and warns you.</p></div>
+<div class="card feat"><h3>📦 Beans subscription</h3><p>Fresh roast at home, and 10% off every drink you order.</p></div></div></section>
+
+<section id="menu"><h2>The menu</h2><p class="sub">Every cup is a real-time 3D render. Tilt the cards, tap to customise.</p>
+<div class="tools"><input type="text" id="q" placeholder="Search drinks or origins…"><button class="chip" id="fv">♥ Favourites</button></div>
+<div class="chips" id="moods" style="margin-bottom:20px"></div><div class="grid" id="drinks" style="perspective:900px"></div></section>
+
+<section id="cafes"><h2>Café vibe check</h2><p class="sub">Pick where you’ll collect. Seats update live (sample data).</p>
+<div class="tools"><button class="chip" id="lap">💻 Laptop-friendly: off</button></div><div class="grid" id="cafeList"></div></section>
+
+<section id="plans"><h2>Beans at home</h2><p class="sub">Subscribe once, get 10% off every drink in the app.</p><div class="grid" id="planList"></div></section>
+
+<section id="me"><h2>My brew profile</h2><p class="sub">&nbsp;</p><div class="grid"><div class="card"><div class="stat"><span>Caffeine today</span><b id="mgT"></b></div><div class="bar"><i id="mgB"></i></div><p id="mgM" style="color:var(--mut);font-size:14px;margin:0"></p></div>
+<div class="card"><div class="big" id="tier"></div><div class="bar"><i id="tierB"></i></div><p id="tierM" style="color:var(--mut);font-size:14px;margin:0"></p></div></div></section>
+<footer>Sample products &amp; café data for demo. Made in Bengaluru ♥</footer>
+
+<div class="modal" id="mod"><div class="box" id="modBox"></div></div>
+<aside class="drawer" id="drawer"><div class="row"><h2 style="font-size:26px">Your cart</h2><button class="btn gl sm" onclick="tog(0)">✕</button></div><div id="cartBody"></div></aside>
+<div id="brew"><div id="stg"></div><div class="v3" id="bv"><canvas id="bc"></canvas></div><div class="prog"><i id="bp"></i></div><div id="bmsg" style="font-size:14px;color:#c0a283;max-width:380px"></div><div id="done" style="display:none"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D=[
+{id:1,n:'Filter Kaapi 2.0',o:'Chikmagalur · 1,090 m',r:'Medium-dark',d:3,p:120,mg:95,m:['focus','chill'],c1:'#5a2e14',c2:'#e6c9a0',c3:'#f3e3c6',cp:.35,mp:.5,milk:1},
+{id:2,n:'Coorg Cold Brew',o:'Coorg · 1,000 m',r:'Light-medium',d:4,p:220,mg:200,m:['focus','hangover'],c1:'#2b1209',c2:'#6b3a1c',c3:'#c8873f',cp:.8,mp:.1,cold:1},
+{id:3,n:'Malabar Monsoon Espresso',o:'Monsooned Malabar',r:'Dark',d:2,p:160,mg:120,m:['focus','hangover'],c1:'#2b1209',c2:'#5a2e14',c3:'#c8873f',cp:.85,mp:0},
+{id:4,n:'BR Hills Flat White',o:'BR Hills · 1,200 m',r:'Medium',d:5,p:240,mg:130,m:['chill','date'],c1:'#6b3a1c',c2:'#e9cfa4',c3:'#f6ead3',cp:.3,mp:.55,milk:1},
+{id:5,n:'Araku Mocha',o:'Araku Valley · 900 m',r:'Medium',d:6,p:260,mg:110,m:['date','hangover'],c1:'#4a2a1f',c2:'#8b5a3c',c3:'#f1e0c8',cp:.35,mp:.45,milk:1},
+{id:6,n:'Jaggery Latte',o:'Chikmagalur + jaggery',r:'Medium',d:1,p:210,mg:85,m:['chill','date'],c1:'#7a3f12',c2:'#d99544',c3:'#f5dcae',cp:.3,mp:.55,milk:1},
+{id:7,n:'Nuggets Affogato',o:'Mysore Nuggets · 1,100 m',r:'Medium-dark',d:3,p:280,mg:130,m:['date','chill'],c1:'#3b1d0e',c2:'#f1dfbd',c3:'#fff3dc',cp:.4,mp:.4,cold:1},
+{id:8,n:'Ube-Cardamom Latte',o:'Coorg + elaichi',r:'Medium',d:2,p:270,mg:90,m:['date','chill'],c1:'#4a2a1f',c2:'#a98ad6',c3:'#e5d6f8',cp:.3,mp:.55,milk:1}];
+const C=[{n:'Kaapi Lab',a:'Indiranagar',w:180,pl:3,no:'Library',q:4,s:14,l:1},{n:'Ragi & Roast',a:'Koramangala',w:90,pl:2,no:'Buzzy',q:7,s:6,l:0},{n:'The Filter Room',a:'Jayanagar',w:120,pl:3,no:'Library',q:5,s:9,l:1},{n:'Plug & Pour',a:'HSR Layout',w:240,pl:3,no:'Buzzy',q:6,s:18,l:1},{n:'Malgudi Beans',a:'Malleshwaram',w:60,pl:1,no:'Loud',q:3,s:4,l:0},{n:'Nuggets Co.',a:'Whitefield',w:150,pl:2,no:'Buzzy',q:8,s:11,l:1}];
+const PL=[{n:'Weekday Ritual',t:'250 g beans, every 2 weeks',p:549},{n:'Roast Roulette',t:'A surprise single-origin monthly',p:699},{n:'Office Pot',t:'1 kg beans + filter papers',p:1299}];
+let cart=[],mood='all',lap=0,fv=0,cafe=0,slot='ASAP',tip=0,split=1,promo='',T,cu;
+let st={pts:0,streak:0,fav:[],sub:null,mg:{}};try{st=Object.assign(st,JSON.parse(localStorage.getItem('kaapi')))}catch(e){}
+const save=()=>{try{localStorage.setItem('kaapi',JSON.stringify(st))}catch(e){}},day=()=>new Date().toDateString();
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(T);T=setTimeout(()=>e.classList.remove('on'),1900)}
+// ---------- 3D cup ----------
+function mk(cv,o){o=o||{};const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(o.pr||Math.min(devicePixelRatio||1,2));
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,60);S.add(new THREE.HemisphereLight(0xfff1dc,0x3a2012,.95));
+const dl=new THREE.DirectionalLight(0xffffff,1.2);dl.position.set(4,6,5);S.add(dl);const pl=new THREE.PointLight(0xff9a4d,.9,25);pl.position.set(-4,2,3);S.add(pl);
+const G=new THREE.Group();S.add(G),V=(a,b)=>new THREE.Vector2(a,b);
+const gl=new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.2,roughness:.04,metalness:.1,side:THREE.DoubleSide,depthWrite:false}),cm=new THREE.MeshStandardMaterial({color:0xf4ead8,roughness:.35});
+G.add(new THREE.Mesh(new THREE.LatheGeometry([[0,0],[.95,0],[1.15,.1],[1.5,2.4],[1.43,2.4],[1.1,.22],[0,.2]].map(p=>V(...p)),64),gl));
+const hd=new THREE.Mesh(new THREE.TorusGeometry(.55,.09,12,32,Math.PI),cm);hd.position.set(1.45,1.3,0);hd.rotation.z=-Math.PI/2;G.add(hd);
+G.add(new THREE.Mesh(new THREE.LatheGeometry([[0,-.12],[2.2,-.12],[2.75,.1],[2.7,.13],[2.1,-.05],[0,-.05]].map(p=>V(...p)),64),cm));
+const lm=new THREE.MeshStandardMaterial({roughness:.3}),tm=new THREE.MeshStandardMaterial({roughness:.35});
+const L=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,8,1,true),lm),TP=new THREE.Mesh(new THREE.CircleGeometry(1,48),tm);TP.rotation.x=-Math.PI/2;G.add(L,TP);
+const bm=new THREE.MeshStandardMaterial({color:0x4a2410,roughness:.5}),beans=[...Array(7)].map(()=>{const b=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),bm);b.scale.set(.2,.13,.1);b.visible=false;G.add(b);return b});
+const rc=document.createElement('canvas');rc.width=rc.height=64;const rx=rc.getContext('2d'),gr=rx.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');rx.fillStyle=gr;rx.fillRect(0,0,64,64);const rt=new THREE.CanvasTexture(rc);
+const steam=[...Array(12)].map((_,i)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:rt,transparent:true,opacity:0,depthWrite:false}));s.userData={t:i/12};G.add(s);return s});
+const stream=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,1,12),new THREE.MeshStandardMaterial({roughness:.2}));stream.visible=false;G.add(stream);
+const A={cam,G,run:true,fl:{},d:null,f:0,art:false,ty:2.6,tz:8.4,sy:.22,lc:''};cam.position.set(0,2.6,8.4);
+function tex(c,h,x){const t=new THREE.CanvasTexture(c);return t}
+A.set=d=>{A.d=d;const c=document.createElement('canvas');c.width=8;c.height=256;const x=c.getContext('2d');let y=256;[[d.c1,d.cp],[d.c2,d.mp],[d.c3,1-d.cp-d.mp]].forEach(([k,fr])=>{x.fillStyle=k;x.fillRect(0,y-fr*256,8,fr*256+1);y-=fr*256});if(lm.map)lm.map.dispose();lm.map=new THREE.CanvasTexture(c);lm.needsUpdate=true;
+bm.color.set(d.cold?0x4a2410:0x4a2410);A.lc='';A.fill(A.f,A.art)};
+A.fill=(f,art)=>{const d=A.d;f=Math.max(0,Math.min(1,f));A.f=f;A.art=art;const h=Math.max(.001,2.1*f),rt2=1.07+.33*(h/2.18)-.03;L.geometry.dispose();L.geometry=new THREE.CylinderGeometry(rt2,1.04,h,48,1,true);L.position.y=.22+h/2;
+if(lm.map)lm.map.repeat.set(1,Math.max(f,.01));A.sy=.22+h;TP.position.y=A.sy+.002;TP.scale.set(rt2,rt2,1);L.visible=TP.visible=f>.01;
+const col=f<=d.cp?d.c1:f<=d.cp+d.mp+.001?d.c2:d.c3,key=col+art;if(key!=A.lc){A.lc=key;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,256,256);
+if(art){x.fillStyle=d.c1;x.globalAlpha=.85;x.beginPath();x.moveTo(128,196);x.bezierCurveTo(30,130,60,50,128,100);x.bezierCurveTo(196,50,226,130,128,196);x.fill();x.globalAlpha=1;x.strokeStyle=d.c2;x.lineWidth=12;x.beginPath();x.arc(128,128,120,0,7);x.stroke()}
+if(tm.map)tm.map.dispose();tm.map=new THREE.CanvasTexture(c);tm.needsUpdate=true;stream.material.color.set(col)}};
+A.render=now=>{const t=now/1000,dt=A.pt?Math.min(.05,t-A.pt):.016;A.pt=t;const w=cv.clientWidth||cv.width,h=cv.clientHeight||cv.height;if(cv.dataset.w!=w){cv.dataset.w=w;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+if(o.drag){if(!A.dn){A.vy*=.95;G.rotation.y+=A.vy+(Math.abs(A.vy)<.003?.004:0)}}
+cam.position.y+=(A.ty-cam.position.y)*.05;cam.position.z+=(A.tz-cam.position.z)*.05;cam.lookAt(0,1,0);
+const f=A.fl,hot=A.d&&!A.d.cold;steam.forEach((s,i)=>{const u=s.userData;u.t=(u.t+dt*.25)%1;s.position.set(Math.sin(u.t*6+i)*.25+(i%3-1)*.25,A.sy+.2+u.t*2.2,(i%2-.5)*.4);s.scale.setScalar(.5+u.t*1.3);s.material.opacity=(f.steam&&hot&&A.f>.05)?Math.sin(u.t*Math.PI)*.35:0});
+stream.visible=!!f.pour&&A.f<1;if(stream.visible){const hh=5-A.sy;stream.scale.set(1,hh,1);stream.position.y=A.sy+hh/2}
+beans.forEach((b,i)=>{b.visible=!!(f.orbit||f.grind);if(f.orbit){const a=t*.6+i*.9;b.position.set(Math.cos(a)*3.3,1.2+Math.sin(t+i)*.5,Math.sin(a)*3.3);b.rotation.set(t+i,t*.7,0)}else if(f.grind){b.position.set((i-3)*.17,6-((t*3+i*1.7)%7),0);b.rotation.set(t*3+i,0,t);if(b.position.y<A.sy+.3)b.visible=false}});
+R.render(S,cam)};
+if(o.drag){A.vy=0;A.dn=0;let lx;cv.addEventListener('pointerdown',e=>{A.dn=1;lx=e.clientX;cv.setPointerCapture(e.pointerId)});cv.addEventListener('pointermove',e=>{if(!A.dn)return;const dx=e.clientX-lx;lx=e.clientX;G.rotation.y+=dx*.012;A.vy=dx*.012});['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>A.dn=0))}
+A.loop=()=>{if(A.run)A.render(performance.now());requestAnimationFrame(A.loop)};A.dispose=()=>R.forceContextLoss();return A}
+// snapshots
+const IMG={};try{const oc=document.createElement('canvas');oc.width=oc.height=520;const a=mk(oc,{pr:1});D.forEach(d=>{a.set(d);a.fill(1,true);a.G.rotation.set(.1,-.5,0);a.cam.position.set(0,3.4,8.6);a.render(0);IMG[d.id]=oc.toDataURL()});a.dispose()}catch(e){}
+// hero
+let hero=null,hd=D[3];try{hero=mk($('#hc'),{drag:1});hero.fl={steam:1,orbit:1};hero.set(hd);hero.fill(1,true);hero.G.rotation.x=.12;hero.loop()}catch(e){$('#hv').innerHTML='<p style="color:var(--mut)">3D needs WebGL.</p>'}
+function heroSel(id){hd=D.find(x=>x.id==id);if(hero){hero.set(hd);hero.fill(1,true)}$('#hi').textContent=`${hd.n} · ${hd.o} · ${hd.mg} mg caffeine`;$('#picks').innerHTML=D.map(d=>`<button class="chip ${d.id==id?'on':''}" onclick="heroSel(${d.id})">${d.n.split(' ')[0]} ${d.n.split(' ')[1]||''}</button>`).join('')}heroSel(4);
+// menu
+const MO=['all','focus','chill','date','hangover'],ME={all:'✨ All',focus:'🎯 Focus',chill:'😌 Chill',date:'💘 Date',hangover:'🥴 Hangover'};
+function renderMoods(){$('#moods').innerHTML=MO.map(m=>`<button class="chip ${m==mood?'on':''}" data-m="${m}">${ME[m]}</button>`).join('');document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mood=b.dataset.m;renderMoods();renderDrinks()})}
+function renderDrinks(){const q=$('#q').value.toLowerCase(),l=D.filter(d=>(mood=='all'||d.m.includes(mood))&&(!fv||st.fav.includes(d.id))&&(d.n+d.o).toLowerCase().includes(q));
+$('#drinks').innerHTML=l.length?l.map(d=>`<div class="card drink"><span class="mg">${d.mg} mg</span><button class="fav ${st.fav.includes(d.id)?'on':''}" onclick="fav(${d.id})" aria-label="Favourite">♥</button><img src="${IMG[d.id]||''}" alt="${d.n}"><h3>${d.n}</h3><div class="meta">📍 ${d.o}<br>${d.r} roast · roasted ${d.d} day${d.d>1?'s':''} ago</div><div class="row"><span class="price">₹${d.p}</span><button class="btn sm" onclick="cust(${d.id})">Add +</button></div></div>`).join(''):'<p class="sub">Nothing here yet.</p>'}
+function fav(id){const i=st.fav.indexOf(id);i<0?st.fav.push(id):st.fav.splice(i,1);save();renderDrinks()}
+$('#q').oninput=renderDrinks;$('#fv').onclick=()=>{fv^=1;$('#fv').classList.toggle('on',fv);renderDrinks()};
+$('#drinks').addEventListener('mousemove',e=>{const c=e.target.closest('.drink');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`rotateY(${x*18}deg) rotateX(${-y*18}deg) translateZ(10px)`});
+$('#drinks').addEventListener('mouseout',e=>{const c=e.target.closest('.drink');if(c&&!c.contains(e.relatedTarget))c.style.transform=''});
+// cafes
+function renderCafes(){$('#cafeList').innerHTML=C.map((c,i)=>[c,i]).filter(x=>!lap||x[0].l).map(([c,i])=>`<div class="card cafe ${i==cafe?'sel':''}" onclick="cafe=${i};renderCafes();upd();toast('Pickup: ${c.n.replace('&','and')}')"><h3>${c.n}</h3><div class="meta">${c.a}</div><div class="stat"><span>📶 Wifi</span><b>${c.w} Mbps</b></div><div class="stat"><span>🔌 Plugs</span><b>${'●'.repeat(c.pl)}${'○'.repeat(3-c.pl)}</b></div><div class="stat"><span>🔊 Noise</span><b>${c.no}</b></div><div class="stat"><span>⏱ Queue</span><b>${c.q} min</b></div><div class="stat"><span>🪑 Open seats</span><b class="live">● ${c.s} live</b></div></div>`).join('')}
+$('#lap').onclick=()=>{lap^=1;$('#lap').textContent='💻 Laptop-friendly: '+(lap?'on':'off');$('#lap').classList.toggle('on',lap);renderCafes()};
+setInterval(()=>{C.forEach(c=>c.s=Math.max(0,Math.min(24,c.s+Math.round(Math.random()*2-1))));renderCafes()},4000);
+// plans
+function renderPlans(){$('#planList').innerHTML=PL.map((p,i)=>`<div class="card plan"><h3>${p.n}</h3><div class="meta">${p.t}</div><span class="price">₹${p.p}/mo</span><button class="btn ${st.sub===i?'gl':''}" onclick="st.sub=${i};save();renderPlans();upd();toast('Subscribed · 10% off drinks')">${st.sub===i?'Subscribed ✓':'Subscribe'}</button></div>`).join('')}
+// customise
+function cust(id){cu={d:D.find(x=>x.id==id),size:'M',milk:'Dairy',sw:50,note:''};dm()}
+const op=(k,a)=>`<div class="chips">${a.map(x=>`<button class="chip ${cu[k]==x[0]?'on':''}" onclick="cu['${k}']=${typeof x[0]=='number'?x[0]:`'${x[0]}'`};dm()">${x[1]}</button>`).join('')}</div>`;
+const price=i=>i.d.p+({S:0,M:30,L:60})[i.size]+(i.d.milk&&i.milk!='Dairy'?40:0),mgOf=i=>Math.round(i.d.mg*({S:.8,M:1,L:1.25})[i.size]);
+function dm(){const d=cu.d;$('#modBox').innerHTML=`<div class="row"><h2 style="font-size:24px">${d.n}</h2><button class="btn gl sm" onclick="$('#mod').classList.remove('open')">✕</button></div><div class="meta" style="margin-top:6px">📍 ${d.o} · ${mgOf(cu)} mg caffeine</div>
+<div class="opt"><label>SIZE</label>${op('size',[['S','Small'],['M','Medium +₹30'],['L','Large +₹60']])}</div>${d.milk?`<div class="opt"><label>MILK</label>${op('milk',[['Dairy','Dairy'],['Oat','Oat +₹40'],['Almond','Almond +₹40']])}</div>`:''}
+<div class="opt"><label>SWEETNESS</label>${op('sw',[[0,'0%'],[50,'50%'],[100,'100%']])}</div><div class="opt"><label>PRINT ON YOUR CUP</label><input type="text" style="width:100%" maxlength="24" placeholder="e.g. Abhik · no calls pls" value="${esc(cu.note)}" oninput="cu.note=this.value"></div>
+<button class="btn pop" style="width:100%" onclick="cart.push({...cu});$('#mod').classList.remove('open');upd();toast('Added ✓')">Add to cart · ₹${price(cu)}</button>`;$('#mod').classList.add('open')}
+// cart
+function tots(){const sub=cart.reduce((a,i)=>a+price(i),0),pr=promo=='KAAPI10'?.1:0,sb=st.sub!=null?.1:0,dc=Math.round(sub*Math.max(pr,sb)),g=Math.round((sub-dc)*.05),tp=Math.round((sub-dc)*tip),tt=sub-dc+g+tp;return{sub,dc,g,tp,tt,pp:Math.ceil(tt/split)}}
+const chs=(arr,cur,fn)=>`<div class="chips">${arr.map(a=>`<button class="chip ${cur==a?'on':''}" onclick="${fn}(${typeof a=='number'?a:`'${a}'`})">${typeof a=='number'&&fn=='stp'?'÷'+a:a}</button>`).join('')}</div>`;
+function stp(n){split=n;upd()}function sl(s){slot=s;upd()}function tp(n){tip=n/100;upd()}function pc(){promo=$('#pc').value.trim().toUpperCase();upd();toast(promo=='KAAPI10'?'Promo applied 🎉':'Invalid code')}
+function upd(){$('#cartBtn').textContent='Cart '+cart.length;$('#pts').textContent='⚡'+st.pts;const t=tots();
+$('#cartBody').innerHTML=cart.length?cart.map((i,k)=>`<div class="line"><div><b>${i.d.n}</b><br><small style="color:var(--mut)">${i.size}${i.d.milk?' · '+i.milk:''} · ${i.sw}% sweet${i.note?' · “'+esc(i.note)+'”':''}</small></div><div>₹${price(i)}<br><a href="#" onclick="cart.splice(${k},1);upd();return false" style="color:var(--pop)">remove</a></div></div>`).join('')+
+`<div class="opt"><label>PICKUP · ${C[cafe].n.toUpperCase()}</label>${chs(['ASAP','+15 min','+30 min','+60 min'],slot,'sl')}</div><div class="opt"><label>TIP YOUR BARISTA</label>${chs([0,10,20].map(n=>n),Math.round(tip*100),'tp')}</div>
+<div class="opt"><label>SPLIT WITH FRIENDS</label>${chs([1,2,3,4],split,'stp')}</div><div class="opt"><label>PROMO CODE (try KAAPI10)</label><div class="row"><input type="text" id="pc" style="flex:1" value="${esc(promo)}"><button class="btn gl sm" onclick="pc()">Apply</button></div></div>
+<div class="tt"><span>Subtotal</span><span>₹${t.sub}</span></div>${t.dc?`<div class="tt"><span>Discount</span><span style="color:var(--mint)">−₹${t.dc}</span></div>`:''}<div class="tt"><span>GST 5%</span><span>₹${t.g}</span></div>${t.tp?`<div class="tt"><span>Tip</span><span>₹${t.tp}</span></div>`:''}
+<div class="tt g"><span>Total</span><span>₹${t.tt}</span></div>${split>1?`<div class="tt"><span>Each of ${split}</span><span>₹${t.pp}</span></div>`:''}<p class="pill" style="display:inline-block">+${Math.floor(t.tt/10)} points</p><button class="btn pop" style="width:100%;margin-top:10px" onclick="order()">Place order ▶</button>`:'<p class="sub">Your cart is empty. Go grab a cup ☕</p>';prof()}
+function tog(o){$('#drawer').classList.toggle('open',o)}$('#cartBtn').onclick=()=>tog(1);
+function prof(){const m=st.mg[day()]||0;$('#mgT').textContent=m+' / 400 mg';$('#mgB').style.width=Math.min(100,m/4)+'%';$('#mgM').textContent=m>400?'Over the daily limit. Maybe try a decaf or water next.':m>250?'Getting high. One more cup is your limit.':'You’re in a healthy range.';
+const p=st.pts,tr=p<200?['Bronze',200]:p<500?['Silver',500]:['Gold',1000];$('#tier').textContent=tr[0]+' · '+p+' pts · 🔥'+st.streak;$('#tierB').style.width=Math.min(100,p/tr[1]*100)+'%';$('#tierM').textContent=p<1000?`${tr[1]-p} pts to next tier`:'Top tier!'}
+// brew
+let BA=null,raf;
+function order(){const it=cart[0],d=it.d,cf=C[cafe],n=cart.length,t=tots(),mg=cart.reduce((a,i)=>a+mgOf(i),0);tog(0);$('#brew').classList.add('open');$('#done').style.display='none';
+try{if(!BA){BA=mk($('#bc'),{});BA.loop=()=>{}}}catch(e){}
+if(BA){BA.set(d);BA.fill(0,false);BA.ty=2.6;BA.tz=8.4;BA.G.rotation.set(.1,-.4,0)}
+$('#bmsg').textContent=(n>1?`Brewing 1 of ${n} cups · `:'')+`Collect ${slot=='ASAP'?'':slot+' '}at ${cf.n}, ${cf.a}`;
+const t0=performance.now(),DUR=10000;let fin=0;
+(function f(now){if(!$('#brew').classList.contains('open'))return;const e=now-t0,p=Math.min(1,e/DUR),fl=Math.max(0,Math.min(1,(p-.18)/.62));
+$('#stg').textContent=(p<.18?'GRINDING THE BEANS…':fl<d.cp?'PULLING THE SHOT…':fl<d.cp+d.mp?(d.milk?'STEAMING THE MILK…':'FINISHING THE POUR…'):p<.8?'TOPPING WITH FOAM…':p<1?'LATTE ART…':'READY ☕');$('#bp').style.width=p*100+'%';
+if(BA){BA.fl={grind:p<.18,pour:p>.18&&p<.8,steam:p>.25};BA.fill(fl,p>.88);BA.G.rotation.y+=.006;if(p>.85){BA.ty=5;BA.tz=7;BA.G.rotation.y*=.96}BA.render(now)}
+if(p>=1&&!fin){fin=1;const pts=Math.floor(t.tt/10);st.pts+=pts;st.streak++;st.mg[day()]=(st.mg[day()]||0)+mg;save();$('#done').style.display='block';
+$('#done').innerHTML=`<div class="steps"><span>✓ Received</span><span>✓ Brewed</span><span>✓ Ready</span></div><p style="margin:0 0 4px"><b>Order #BLR-${Math.floor(1000+Math.random()*9000)}</b> · ₹${t.pp}${split>1?' each':''}</p><p style="margin:0 0 12px;color:#c0a283">Ready ${slot=='ASAP'?'in ~'+(cf.q+4+n*2)+' min':slot} · ⚡+${pts} pts · 🔥${st.streak}-order streak · ${mg} mg caffeine</p><button class="btn" onclick="closeB()">Back to menu</button>`}
+raf=requestAnimationFrame(f)})(t0)}
+function closeB(){cancelAnimationFrame(raf);$('#brew').classList.remove('open');cart=[];promo='';tip=0;split=1;upd()}
+$('#th').onclick=()=>{const r=document.documentElement,l=getComputedStyle(r).getPropertyValue('--bg').trim()=='#f7ecdb';r.dataset.theme=l?'dark':'light'};
+renderMoods();renderDrinks();renderCafes();renderPlans();upd();
+</script></body></html>
